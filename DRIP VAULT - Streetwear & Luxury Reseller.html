@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRIP VAULT — Cop The Drip For Less</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#000000',
+            surface: '#0a0a0a',
+            card: '#111111',
+            borderDark: '#222222',
+            gold: '#e5c158',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+    /* Custom minimalist scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222222;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #e5c158;
+    }
+    /* Hide scrollbar for horizontal pill scroll on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-black text-white min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-black/95 backdrop-blur-md border-b border-[#222]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex flex-col leading-none group">
+        <span class="text-lg sm:text-xl font-black tracking-[0.12em] uppercase text-white">DRIP <span class="text-[#e5c158]">VAULT</span></span>
+        <span class="text-[9px] tracking-[0.25em] uppercase text-neutral-500 mt-0.5">RESELL &amp; ARCHIVE</span>
+      </a>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-3">
+        <!-- EUR Indicator -->
+        <span class="hidden sm:inline-flex items-center px-2.5 py-1 text-[11px] font-semibold tracking-wider text-neutral-300 border border-[#222] rounded-md">
+          EUR €
+        </span>
+
+        <!-- Edit / Upload Photos Mode Toggle -->
+        <button
+          id="editModeBtn"
+          onclick="toggleEditMode()"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold border border-[#222] rounded-md text-neutral-200 hover:border-[#e5c158] hover:text-[#e5c158] transition-colors"
+          title="Toggle Store Owner Photo Upload Mode"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden xs:inline" id="editModeLabel">Edit Photos</span>
+          <span class="xs:hidden">Edit</span>
+        </button>
+
+        <!-- Search Toggle -->
+        <button
+          onclick="toggleSearchBar()"
+          class="p-2 text-neutral-300 hover:text-white transition-colors rounded-md hover:bg-[#111]"
+          aria-label="Search"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+        </button>
+
+        <!-- Shopping Bag Button -->
+        <button
+          onclick="openCart()"
+          class="relative p-2 text-white hover:text-[#e5c158] transition-colors rounded-md hover:bg-[#111]"
+          aria-label="Shopping Bag"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span
+            id="cartBadge"
+            class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-[#e5c158] text-black text-[10px] font-extrabold leading-none"
+          >
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Search Bar -->
+    <div id="searchBar" class="hidden border-t border-[#222] bg-[#0a0a0a]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
+        <svg class="w-4 h-4 text-neutral-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          oninput="renderProducts()"
+          placeholder="Search sneakers, hoodies, perfumes..."
+          class="w-full bg-transparent text-sm text-white placeholder-neutral-500 focus:outline-none"
+        />
+        <button onclick="clearSearch()" class="text-xs text-neutral-400 hover:text-white px-2 py-1">Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Edit Mode Banner (shown when toggled on) -->
+  <div id="editBanner" class="hidden bg-[#111] border-b border-[#e5c158]/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-[#e5c158]">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span><strong>Store Owner Mode:</strong> Tap any product photo to upload your own image from your device. Changes save automatically in this browser.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          onclick="openAddProductModal()"
+          class="px-3 py-1.5 bg-[#e5c158] text-black text-xs font-bold rounded-md hover:bg-white transition-colors"
+        >
+          + Add Product
+        </button>
+        <button
+          onclick="resetDemoData()"
+          class="px-3 py-1.5 border border-[#333] text-neutral-300 text-xs font-semibold rounded-md hover:border-white hover:text-white transition-colors"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="top" class="flex-1">
+    <!-- Hero Section -->
+    <section class="border-b border-[#222] bg-black">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-[#e5c158] mb-3">
+          DRIP VAULT • EUROPE
+        </p>
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white leading-[1.05] max-w-2xl">
+          COP THE DRIP FOR LESS<span class="text-[#e5c158]">.</span>
+        </h1>
+        <p class="mt-4 text-sm sm:text-base text-neutral-400 max-w-lg leading-relaxed">
+          Shoes, streetwear, and luxury perfumes at unbeatable prices. Pick your size, stack your bundle, and save more every time you shop.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href="#catalog"
+            class="inline-flex items-center justify-center px-6 py-3 bg-white text-black text-sm font-bold rounded-md hover:bg-[#e5c158] transition-colors"
+          >
+            Shop All Drops
+          </a>
+          <button
+            onclick="openSettingsModal()"
+            class="inline-flex items-center justify-center px-5 py-3 border border-[#222] text-neutral-300 text-sm font-semibold rounded-md hover:border-white hover:text-white transition-colors"
+          >
+            Seller Gmail Setup
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <!-- Category Filter Pills & Count -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#222]">
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-4">
+          <span id="productCount" class="text-xs font-medium text-neutral-500">0 items</span>
+          <span class="text-xs text-neutral-600 sm:hidden">EUR €</span>
+        </div>
+      </div>
+
+      <!-- Product Grid (2 cols mobile, 3 tablet, 4 desktop) -->
+      <div
+        id="productGrid"
+        class="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
+      >
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-20 text-center">
+        <p class="text-neutral-400 text-sm">No items match your search.</p>
+        <button onclick="clearSearch(); setCategory('All');" class="mt-4 px-4 py-2 bg-white text-black text-xs font-bold rounded-md">
+          Show All Products
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-[#222] bg-[#0a0a0a] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8">
+      <div>
+        <div class="text-lg font-black tracking-[0.12em] uppercase">DRIP <span class="text-[#e5c158]">VAULT</span></div>
+        <p class="text-xs text-neutral-500 mt-2 max-w-xs leading-relaxed">
+          Streetwear, footwear, and luxury fragrance bundles priced for real resellers and daily wearers.
+        </p>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300 mb-3">Categories</h3>
+        <ul class="space-y-2 text-xs text-neutral-500">
+          <li><button onclick="setCategory('All'); window.scrollTo({top:0,behavior:'smooth'})" class="hover:text-white">All Drops</button></li>
+          <li><button onclick="setCategory('Shoes'); document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" class="hover:text-white">Shoes (Kids &amp; Adult)</button></li>
+          <li><button onclick="setCategory('Clothes'); document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" class="hover:text-white">Clothes &amp; Bundles</button></li>
+          <li><button onclick="setCategory('Perfumes'); document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" class="hover:text-white">Perfumes</button></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300 mb-3">Seller Info</h3>
+        <p class="text-xs text-neutral-500">Order email: <span id="footerEmailDisplay" class="text-neutral-300 font-medium">orders.dripvault@gmail.com</span></p>
+        <button onclick="openSettingsModal()" class="mt-2 text-xs text-[#e5c158] hover:underline">Change Seller Gmail</button>
+      </div>
+    </div>
+    <div class="border-t border-[#1a1a1a] py-4 px-4 sm:px-6 text-center text-[11px] text-neutral-600">
+      © 2026 DRIP VAULT. All prices shown in EUR €.
+    </div>
+  </footer>
+
+  <!-- Hidden File Input for Uploading Product Photos -->
+  <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#0a0a0a] border border-[#222] w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-xl sm:rounded-xl relative">
+      <!-- Close Button -->
+      <button
+        onclick="closeProductModal()"
+        class="sticky top-3 float-right mr-3 mt-3 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/80 border border-[#333] text-white hover:border-[#e5c158] hover:text-[#e5c158] transition-colors"
+        aria-label="Close modal"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div id="productModalContent" class="p-4 sm:p-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD NEW PRODUCT MODAL (Edit Mode) -->
+  <div id="addProductModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#0a0a0a] border border-[#222] w-full max-w-md rounded-xl p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold">Add New Product</h2>
+        <button onclick="closeAddProductModal()" class="text-neutral-400 hover:text-white p-1">✕</button>
+      </div>
+      <form onsubmit="handleAddProduct(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-neutral-400 mb-1">Product Title</label>
+          <input id="newTitle" required type="text" placeholder="e.g. Runner Black Leather" class="w-full bg-[#111] border border-[#222] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e5c158]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-400 mb-1">Category</label>
+          <select id="newCategory" class="w-full bg-[#111] border border-[#222] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e5c158]">
+            <option value="Shoes">Shoes</option>
+            <option value="Clothes">Clothes</option>
+            <option value="Perfumes">Perfumes</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-neutral-400 mb-1">Sale Price (€)</label>
+            <input id="newPrice" required type="number" step="0.01" min="0.01" placeholder="19.99" class="w-full bg-[#111] border border-[#222] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e5c158]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-neutral-400 mb-1">Original Price (€)</label>
+            <input id="newOriginalPrice" required type="number" step="0.01" min="0.01" placeholder="39.99" class="w-full bg-[#111] border border-[#222] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e5c158]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-400 mb-1">Short Description</label>
+          <textarea id="newDesc" rows="2" placeholder="Clean streetwear essential, fast dispatch." class="w-full bg-[#111] border border-[#222] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e5c158]"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-400 mb-1">Product Photo (optional)</label>
+          <input id="newPhoto" type="file" accept="image/*" class="w-full text-xs text-neutral-400 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-[#222] file:text-white hover:file:bg-[#333]" />
+        </div>
+        <button type="submit" class="w-full py-3 bg-white text-black text-sm font-bold rounded-md hover:bg-[#e5c158] transition-colors">
+          Save Product
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SELLER GMAIL SETTINGS MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#0a0a0a] border border-[#222] w-full max-w-md rounded-xl p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold">Seller Gmail Setup</h2>
+        <button onclick="closeSettingsModal()" class="text-neutral-400 hover:text-white p-1">✕</button>
+      </div>
+      <p class="text-xs text-neutral-400 leading-relaxed mb-4">
+        Enter the Gmail address where you want buyers to send their order details when they place an order.
+      </p>
+      <form onsubmit="saveSellerEmail(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-neutral-400 mb-1">Your Gmail Address</label>
+          <input id="sellerEmailInput" required type="email" placeholder="yourname@gmail.com" class="w-full bg-[#111] border border-[#222] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e5c158]" />
+        </div>
+        <button type="submit" class="w-full py-3 bg-[#e5c158] text-black text-sm font-bold rounded-md hover:bg-white transition-colors">
+          Save Gmail
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER SHOPPING CART & CHECKOUT DRAWER -->
+  <div id="cartDrawerOverlay" onclick="closeCart()" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-[#0a0a0a] border-l border-[#222] flex flex-col transform translate-x-full transition-transform duration-300 ease-out"
+  >
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-[#222] flex items-center justify-between">
+      <div>
+        <h2 id="cartDrawerTitle" class="text-base font-bold uppercase tracking-wider">Your Bag</h2>
+        <p id="cartDrawerSubtitle" class="text-[11px] text-neutral-500">Free shipping on bundles (2+ items)</p>
+      </div>
+      <button onclick="closeCart()" class="w-8 h-8 flex items-center justify-center rounded-full border border-[#222] text-neutral-300 hover:text-white hover:border-white transition-colors">
+        ✕
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div id="cartDrawerBody" class="flex-1 overflow-y-auto px-5 py-4">
+      <!-- Populated dynamically: cart items, checkout form, or confirmation -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div id="cartDrawerFooter" class="px-5 py-4 border-t border-[#222] bg-black">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-md bg-white text-black text-xs font-bold shadow-2xl border border-[#222]">
+    Added to bag
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. INITIAL STATE & SAMPLE PRODUCTS
+    // =========================================================
+    const STORAGE_KEY_PRODUCTS = 'dripvault_products_v1';
+    const STORAGE_KEY_CART = 'dripvault_cart_v1';
+    const STORAGE_KEY_SELLER_EMAIL = 'dripvault_seller_email_v1';
+
+    const DEFAULT_PRODUCTS = [
+      // SHOES
+      {
+        id: 'shoe-1',
+        title: 'Masters White Sneakers',
+        category: 'Shoes',
+        price: 19.99,
+        originalPrice: 39.99,
+        rating: 4.8,
+        reviews: 105,
+        description: 'Low-top leather & suede court sneakers in crisp white. Clean everyday silhouette with cushioned sole.',
+        image: null,
+        accent: '#1a1a1a',
+      },
+      {
+        id: 'shoe-2',
+        title: 'Door 30B Runners',
+        category: 'Shoes',
+        price: 24.99,
+        originalPrice: 49.99,
+        rating: 4.7,
+        reviews: 82,
+        description: 'Chunky technical mesh runners built for comfort and street presence. Reflective detailing.',
+        image: null,
+        accent: '#181818',
+      },
+      {
+        id: 'shoe-3',
+        title: 'P6000 Silver Metallic',
+        category: 'Shoes',
+        price: 22.99,
+        originalPrice: 45.99,
+        rating: 4.6,
+        reviews: 64,
+        description: 'Retro 2000s running aesthetic in metallic silver and black overlays. Lightweight breathable upper.',
+        image: null,
+        accent: '#1f1f1f',
+      },
+      {
+        id: 'shoe-4',
+        title: 'Gats Suede Trainers',
+        category: 'Shoes',
+        price: 21.99,
+        originalPrice: 44.99,
+        rating: 4.9,
+        reviews: 91,
+        description: 'Minimalist German Army Trainer silhouette with gum sole and soft grey suede panels.',
+        image: null,
+        accent: '#161616',
+      },
+      // CLOTHES
+      {
+        id: 'cloth-1',
+        title: 'Knitwear Bundle',
+        category: 'Clothes',
+        price: 21.99,
+        originalPrice: 43.98,
+        rating: 4.7,
+        reviews: 118,
+        description: 'Heavyweight cable-knit crewneck sweaters. Soft cotton blend with relaxed streetwear fit.',
+        image: null,
+        accent: '#141414',
+      },
+      {
+        id: 'cloth-2',
+        title: 'Zip-Up Hoodie Pack',
+        category: 'Clothes',
+        price: 23.99,
+        originalPrice: 47.98,
+        rating: 4.8,
+        reviews: 143,
+        description: 'Boxy heavyweight fleece zip-up hoodies featuring double-lined hood and smooth metal zipper.',
+        image: null,
+        accent: '#1c1c1c',
+      },
+      {
+        id: 'cloth-3',
+        title: 'Essentials Tracksuit Set',
+        category: 'Clothes',
+        price: 29.99,
+        originalPrice: 59.98,
+        rating: 4.9,
+        reviews: 204,
+        description: 'Matching oversized hoodie and tapered joggers set. Thick brushed interior for all-season wear.',
+        image: null,
+        accent: '#171717',
+      },
+      {
+        id: 'cloth-4',
+        title: 'Puffer Jacket',
+        category: 'Clothes',
+        price: 34.99,
+        originalPrice: 69.98,
+        rating: 4.6,
+        reviews: 57,
+        description: 'High-gloss windproof puffer jacket with insulated fill, stand collar, and zipped pockets.',
+        image: null,
+        accent: '#131313',
+      },
+      // PERFUMES
+      {
+        id: 'perf-1',
+        title: 'Le Male Elixir 100ml',
+        category: 'Perfumes',
+        price: 17.99,
+        originalPrice: 35.98,
+        rating: 4.9,
+        reviews: 189,
+        description: 'Warm, sweet amber fragrance with lavender, vanilla, and honey notes. Long-lasting projection.',
+        image: null,
+        accent: '#1a160c',
+      },
+      {
+        id: 'perf-2',
+        title: 'Erba Gold',
+        category: 'Perfumes',
+        price: 19.99,
+        originalPrice: 39.98,
+        rating: 4.8,
+        reviews: 76,
+        description: 'Bright Mediterranean citrus over a rich amber-musk base. Fresh, luxury signature scent.',
+        image: null,
+        accent: '#1b170b',
+      },
+      {
+        id: 'perf-3',
+        title: 'Omber Noma',
+        category: 'Perfumes',
+        price: 18.99,
+        originalPrice: 37.98,
+        rating: 4.7,
+        reviews: 94,
+        description: 'Deep smoky oud blended with raspberry and dark leather. Built for cold nights and standout wear.',
+        image: null,
+        accent: '#171412',
+      },
+      {
+        id: 'perf-4',
+        title: 'Alexandria II',
+        category: 'Perfumes',
+        price: 21.99,
+        originalPrice: 43.98,
+        rating: 4.9,
+        reviews: 63,
+        description: 'Sophisticated woody-oriental blend of rosewood, cedar, vanilla, and smooth oud.',
+        image: null,
+        accent: '#19150d',
+      },
+    ];
+
+    const SIZE_OPTIONS = {
+      Shoes: {
+        tabs: ['Adult', 'Kids'],
+        Adult: ['EU 39', 'EU 40', 'EU 41', 'EU 42', 'EU 43', 'EU 44', 'EU 45', 'EU 46'],
+        Kids: ['EU 28', 'EU 29', 'EU 30', 'EU 31', 'EU 32', 'EU 33', 'EU 34', 'EU 35', 'EU 36', 'EU 37', 'EU 38'],
+      },
+      Clothes: {
+        tabs: ['Adult', 'Kids'],
+        Adult: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        Kids: ['6Y', '8Y', '10Y', '12Y', '14Y'],
+      },
+      Perfumes: {
+        tabs: ['Volume'],
+        Volume: ['30 ml', '50 ml', '100 ml'],
+      },
+    };
+
+    let products = [];
+    let cart = [];
+    let sellerEmail = 'orders.dripvault@gmail.com';
+    let activeCategory = 'All';
+    let editMode = false;
+    let pendingUploadProductId = null;
+
+    // Modal selection state
+    let currentProduct = null;
+    let selectedSizeTab = 'Adult';
+    let selectedSize = '';
+    let selectedQty = 1;
+    let cartView = 'items'; // 'items' | 'checkout' | 'confirmation'
+    let lastOrder = null;
+
+    // Safe localStorage helpers
+    function loadState() {
+      try {
+        const savedProducts = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+        products = savedProducts ? JSON.parse(savedProducts) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      } catch (e) {
+        products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      }
+      try {
+        const savedCart = localStorage.getItem(STORAGE_KEY_CART);
+        cart = savedCart ? JSON.parse(savedCart) : [];
+      } catch (e) {
+        cart = [];
+      }
+      try {
+        const savedEmail = localStorage.getItem(STORAGE_KEY_SELLER_EMAIL);
+        if (savedEmail) sellerEmail = savedEmail;
+      } catch (e) {}
+    }
+
+    function saveProducts() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
+      } catch (e) {
+        showToast('Storage full — use smaller photos');
+      }
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(cart));
+      } catch (e) {}
+    }
+
+    function formatEur(amount) {
+      return Number(amount).toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function formatEurPlain(amount) {
+      return '€' + Number(amount).toFixed(2);
+    }
+
+    function getDiscountRate(qty) {
+      if (qty >= 3) return 0.33;
+      if (qty === 2) return 0.15;
+      return 0;
+    }
+
+    // Minimalist SVG placeholder per category
+    function getPlaceholderSVG(category) {
+      if (category === 'Shoes') {
+        return `<svg class="w-12 h-12 text-neutral-600" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16l2-7 4 3 4-4 3 5 5 1v3a1 1 0 01-1 1H4a1 1 0 01-1-1v-1z" />
+        </svg>`;
+      }
+      if (category === 'Clothes') {
+        return `<svg class="w-12 h-12 text-neutral-600" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 4l4 3-2 4-2-1v10H8V10l-2 1-2-4 4-3a4 4 0 008 0z" />
+        </svg>`;
+      }
+      return `<svg class="w-12 h-12 text-[#e5c158]/60" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6v3H9V3zm1 3h4v2l3 3v8a2 2 0 01-2 2H9a2 2 0 01-2-2v-8l3-3V6z" />
+      </svg>`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    // =========================================================
+    // 2. HEADER, SEARCH & EDIT MODE
+    // =========================================================
+    function toggleSearchBar() {
+      const bar = document.getElementById('searchBar');
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) {
+        document.getElementById('searchInput').focus();
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderProducts();
+    }
+
+    function toggleEditMode() {
+      editMode = !editMode;
+      const btn = document.getElementById('editModeBtn');
+      const label = document.getElementById('editModeLabel');
+      const banner = document.getElementById('editBanner');
+
+      if (editMode) {
+        btn.classList.add('border-[#e5c158]', 'text-[#e5c158]', 'bg-[#e5c158]/10');
+        label.textContent = 'Done Editing';
+        banner.classList.remove('hidden');
+      } else {
+        btn.classList.remove('border-[#e5c158]', 'text-[#e5c158]', 'bg-[#e5c158]/10');
+        label.textContent = 'Edit Photos';
+        banner.classList.add('hidden');
+      }
+      renderProducts();
+    }
+
+    function triggerPhotoUpload(productId, event) {
+      if (event) event.stopPropagation();
+      pendingUploadProductId = productId;
+      document.getElementById('photoUploadInput').value = '';
+      document.getElementById('photoUploadInput').click();
+    }
+
+    document.getElementById('photoUploadInput').addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !pendingUploadProductId) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const idx = products.findIndex((p) => p.id === pendingUploadProductId);
+        if (idx !== -1) {
+          products[idx].image = evt.target.result;
+          saveProducts();
+          renderProducts();
+          showToast('Photo updated!');
+        }
+        pendingUploadProductId = null;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openAddProductModal() {
+      document.getElementById('addProductModal').classList.remove('hidden');
+      document.getElementById('addProductModal').classList.add('flex');
+    }
+
+    function closeAddProductModal() {
+      document.getElementById('addProductModal').classList.add('hidden');
+      document.getElementById('addProductModal').classList.remove('flex');
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const title = document.getElementById('newTitle').value.trim();
+      const category = document.getElementById('newCategory').value;
+      const price = parseFloat(document.getElementById('newPrice').value) || 19.99;
+      const originalPrice = parseFloat(document.getElementById('newOriginalPrice').value) || price * 2;
+      const description = document.getElementById('newDesc').value.trim() || 'Premium streetwear drop available now.';
+      const fileInput = document.getElementById('newPhoto');
+
+      const finishSave = (imgDataUrl) => {
+        products.unshift({
+          id: 'custom-' + Date.now(),
+          title,
+          category,
+          price,
+          originalPrice,
+          rating: 5.0,
+          reviews: 1,
+          description,
+          image: imgDataUrl,
+          accent: '#151515',
+        });
+        saveProducts();
+        renderCategories();
+        renderProducts();
+        closeAddProductModal();
+        e.target.reset();
+        showToast('New product added!');
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (evt) => finishSave(evt.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finishSave(null);
+      }
+    }
+
+    function resetDemoData() {
+      products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      saveProducts();
+      renderCategories();
+      renderProducts();
+      showToast('Products reset to default');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('sellerEmailInput').value = sellerEmail;
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('settingsModal').classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('flex');
+    }
+
+    function saveSellerEmail(e) {
+      e.preventDefault();
+      sellerEmail = document.getElementById('sellerEmailInput').value.trim();
+      try {
+        localStorage.setItem(STORAGE_KEY_SELLER_EMAIL, sellerEmail);
+      } catch (err) {}
+      document.getElementById('footerEmailDisplay').textContent = sellerEmail;
+      closeSettingsModal();
+      showToast('Seller Gmail saved');
+    }
+
+    // =========================================================
+    // 3. CATEGORY PILLS & PRODUCT GRID
+    // =========================================================
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderCategories() {
+      const cats = ['All', 'Shoes', 'Clothes', 'Perfumes'];
+      const container = document.getElementById('categoryPills');
+      container.innerHTML = cats
+        .map((cat) => {
+          const isActive = cat === activeCategory;
+          const classes = isActive
+            ? 'bg-white text-black border-white font-bold'
+            : 'bg-transparent text-neutral-300 border-[#222] hover:border-neutral-500 font-medium';
+          return `<button
+            onclick="setCategory('${cat}')"
+            class="shrink-0 px-4 py-2 text-xs sm:text-sm rounded-md border transition-colors ${classes}"
+          >${cat}</button>`;
+        })
+        .join('');
+    }
+
+    function renderProducts() {
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = products.filter((p) => {
+        const matchCat = activeCategory === 'All' || p.category === activeCategory;
+        const matchQuery =
+          !query ||
+          p.title.toLowerCase().includes(query) ||
+          p.category.toLowerCase().includes(query) ||
+          p.description.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById('productCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+      const grid = document.getElementById('productGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered
+        .map((p) => {
+          const btnLabel = p.category === 'Perfumes' ? 'Select Size' : 'Select Size';
+          return `
+            <article
+              onclick="${editMode ? `triggerPhotoUpload('${p.id}', event)` : `openProductModal('${p.id}')`}"
+              class="group bg-[#0a0a0a] border border-[#222] rounded-lg overflow-hidden flex flex-col cursor-pointer hover:border-[#444] transition-colors"
+            >
+              <!-- Image Area -->
+              <div class="relative aspect-square w-full overflow-hidden flex items-center justify-center" style="background-color: ${p.accent || '#141414'}">
+                ${
+                  p.image
+                    ? `<img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+                    : `<div class="flex flex-col items-center gap-2 p-4 text-center">
+                        ${getPlaceholderSVG(p.category)}
+                        <span class="text-[10px] uppercase tracking-widest text-neutral-500 font-semibold">${p.category}</span>
+                      </div>`
+                }
+
+                ${
+                  editMode
+                    ? `<div class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-[#e5c158] m-1 rounded-md">
+                        <svg class="w-6 h-6 text-[#e5c158]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <span class="text-[11px] font-bold text-[#e5c158] uppercase tracking-wider">Upload Photo</span>
+                      </div>`
+                    : `<span class="absolute top-2 left-2 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-black/80 text-[#e5c158] border border-[#e5c158]/30 rounded">
+                        -50%
+                      </span>`
+                }
+              </div>
+
+              <!-- Info Area -->
+              <div class="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-3">
+                <div>
+                  <h3 class="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2">${p.title}</h3>
+                  <div class="mt-1.5 flex items-baseline gap-2 flex-wrap">
+                    <span class="text-sm sm:text-base font-extrabold text-white">${formatEur(p.price)}</span>
+                    <span class="text-[11px] text-neutral-500 line-through">${formatEur(p.originalPrice)}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); ${editMode ? `triggerPhotoUpload('${p.id}', event)` : `openProductModal('${p.id}')`}"
+                  class="w-full py-2 px-3 rounded-md text-[11px] sm:text-xs font-bold border border-[#333] bg-[#111] text-white hover:bg-white hover:text-black hover:border-white transition-colors"
+                >
+                  ${editMode ? 'Replace Photo' : btnLabel}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================
+    // 4. PRODUCT DETAIL MODAL (SIZES, KIDS/ADULT, BUNDLES)
+    // =========================================================
+    function openProductModal(productId) {
+      currentProduct = products.find((p) => p.id === productId);
+      if (!currentProduct) return;
+
+      const sizeConfig = SIZE_OPTIONS[currentProduct.category] || SIZE_OPTIONS.Shoes;
+      selectedSizeTab = sizeConfig.tabs[0];
+      selectedSize = sizeConfig[selectedSizeTab][2] || sizeConfig[selectedSizeTab][0];
+      selectedQty = 1;
+
+      renderProductModalContent();
+      const modal = document.getElementById('productModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('productModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function setSizeTab(tab) {
+      selectedSizeTab = tab;
+      const sizeConfig = SIZE_OPTIONS[currentProduct.category];
+      selectedSize = sizeConfig[tab][0];
+      renderProductModalContent();
+    }
+
+    function setSize(size) {
+      selectedSize = size;
+      renderProductModalContent();
+    }
+
+    function setQty(qty) {
+      selectedQty = Math.max(1, Math.min(20, qty));
+      renderProductModalContent();
+    }
+
+    function renderProductModalContent() {
+      const p = currentProduct;
+      const sizeConfig = SIZE_OPTIONS[p.category];
+      const sizes = sizeConfig[selectedSizeTab];
+      const discountRate = getDiscountRate(selectedQty);
+      const rawTotal = p.price * selectedQty;
+      const finalTotal = rawTotal * (1 - discountRate);
+      const twoPackTotal = p.price * 2 * 0.85;
+      const threePackTotal = p.price * 3 * 0.67;
+
+      document.getElementById('productModalContent').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+          <!-- Image -->
+          <div class="aspect-square rounded-lg overflow-hidden border border-[#222] flex items-center justify-center" style="background-color: ${p.accent || '#141414'}">
+            ${
+              p.image
+                ? `<img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover" />`
+                : `<div class="flex flex-col items-center gap-2">${getPlaceholderSVG(p.category)}<span class="text-xs uppercase tracking-widest text-neutral-500">${p.category}</span></div>`
+            }
+          </div>
+
+          <!-- Details -->
+          <div class="flex flex-col justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#e5c158]">${p.category}</p>
+              <h2 class="text-xl sm:text-2xl font-black text-white mt-1">${p.title}</h2>
+
+              <!-- Rating -->
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-[#e5c158] text-xs tracking-tight">★★★★★</span>
+                <span class="text-xs text-neutral-400 font-medium">${p.rating}/5 (${p.reviews} reviews)</span>
+              </div>
+
+              <!-- Price -->
+              <div class="flex items-baseline gap-2.5 mt-3">
+                <span class="text-2xl font-extrabold text-white">${formatEur(p.price)}</span>
+                <span class="text-sm text-neutral-500 line-through">${formatEur(p.originalPrice)}</span>
+              </div>
+
+              <p class="text-xs text-neutral-400 leading-relaxed mt-3">${p.description}</p>
+
+              <!-- Size Tabs (Kids / Adult or Volume) -->
+              <div class="mt-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-neutral-300">Select Size</span>
+                  ${
+                    sizeConfig.tabs.length > 1
+                      ? `<div class="flex border border-[#222] rounded-md overflow-hidden">
+                          ${sizeConfig.tabs
+                            .map(
+                              (tab) => `<button
+                                type="button"
+                                onclick="setSizeTab('${tab}')"
+                                class="px-3 py-1 text-[11px] font-bold transition-colors ${
+                                  selectedSizeTab === tab ? 'bg-white text-black' : 'bg-[#111] text-neutral-400 hover:text-white'
+                                }"
+                              >${tab}</button>`
+                            )
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${sizes
+                    .map(
+                      (s) => `<button
+                        type="button"
+                        onclick="setSize('${s}')"
+                        class="py-2 text-[11px] font-bold rounded-md border transition-colors ${
+                          selectedSize === s
+                            ? 'bg-white text-black border-white'
+                            : 'bg-[#111] text-neutral-300 border-[#222] hover:border-neutral-500'
+                        }"
+                      >${s}</button>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <!-- Bundle Quick Select -->
+              <div class="mt-5 space-y-2">
+                <span class="block text-xs font-bold uppercase tracking-wider text-neutral-300">Quantity &amp; Bundles</span>
+
+                <button
+                  type="button"
+                  onclick="setQty(1)"
+                  class="w-full p-2.5 rounded-lg border text-left flex items-center justify-between transition-colors ${
+                    selectedQty === 1 ? 'border-[#e5c158] bg-[#e5c158]/5' : 'border-[#222] bg-[#111]'
+                  }"
+                >
+                  <span class="text-xs font-bold text-white">1 item</span>
+                  <span class="text-xs font-bold text-white">${formatEur(p.price)}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="setQty(2)"
+                  class="w-full p-2.5 rounded-lg border text-left flex items-center justify-between transition-colors relative ${
+                    selectedQty === 2 ? 'border-[#e5c158] bg-[#e5c158]/5' : 'border-[#222] bg-[#111]'
+                  }"
+                >
+                  <div>
+                    <span class="text-xs font-bold text-white">2 items</span>
+                    <span class="ml-1.5 text-[10px] font-bold text-[#e5c158]">Save 15%</span>
+                  </div>
+                  <span class="text-xs font-bold text-white">${formatEur(twoPackTotal)}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="setQty(3)"
+                  class="w-full p-2.5 rounded-lg border text-left flex items-center justify-between transition-colors ${
+                    selectedQty >= 3 ? 'border-[#e5c158] bg-[#e5c158]/5' : 'border-[#222] bg-[#111]'
+                  }"
+                >
+                  <div>
+                    <span class="text-xs font-bold text-white">3+ items</span>
+                    <span class="ml-1.5 text-[10px] font-bold text-[#e5c158]">Save 33%</span>
+                  </div>
+                  <span class="text-xs font-bold text-white">${formatEur(threePackTotal)}</span>
+                </button>
+
+                <!-- Stepper -->
+                <div class="flex items-center justify-between pt-2">
+                  <span class="text-xs text-neutral-400">Custom Quantity</span>
+                  <div class="flex items-center border border-[#222] rounded-md bg-[#111]">
+                    <button type="button" onclick="setQty(selectedQty - 1)" class="w-9 h-9 text-base font-bold text-white hover:text-[#e5c158]">−</button>
+                    <span class="w-9 text-center text-sm font-bold">${selectedQty}</span>
+                    <button type="button" onclick="setQty(selectedQty + 1)" class="w-9 h-9 text-base font-bold text-white hover:text-[#e5c158]">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add To Cart CTA -->
+            <button
+              type="button"
+              onclick="addToCart()"
+              class="mt-6 w-full py-3.5 rounded-md bg-white text-black text-sm font-black tracking-wide hover:bg-[#e5c158] transition-colors"
+            >
+              Add to Cart — ${formatEurPlain(finalTotal)}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 5. SHOPPING CART & CHECKOUT DRAWER
+    // =========================================================
+    function addToCart() {
+      if (!currentProduct) return;
+      const existing = cart.find(
+        (item) => item.id === currentProduct.id && item.size === selectedSize
+      );
+      if (existing) {
+        existing.qty += selectedQty;
+      } else {
+        cart.push({
+          id: currentProduct.id,
+          title: currentProduct.title,
+          category: currentProduct.category,
+          price: currentProduct.price,
+          image: currentProduct.image,
+          size: selectedSize,
+          qty: selectedQty,
+        });
+      }
+      saveCart();
+      updateCartBadge();
+      closeProductModal();
+      showToast(`Added ${selectedQty}× ${currentProduct.title}`);
+      cartView = 'items';
+      openCart();
+    }
+
+    function updateCartBadge() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cartBadge').textContent = totalItems;
+    }
+
+    function updateCartItemQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      saveCart();
+      updateCartBadge();
+      renderCartDrawer();
+    }
+
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      saveCart();
+      updateCartBadge();
+      renderCartDrawer();
+    }
+
+    function getCartSubtotal() {
+      return cart.reduce((sum, item) => {
+        const discount = getDiscountRate(item.qty);
+        return sum + item.price * item.qty * (1 - discount);
+      }, 0);
+    }
+
+    function openCart() {
+      renderCartDrawer();
+      document.getElementById('cartDrawerOverlay').classList.remove('hidden');
+      document.getElementById('cartDrawer').classList.remove('translate-x-full');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+      document.getElementById('cartDrawerOverlay').classList.add('hidden');
+      document.getElementById('cartDrawer').classList.add('translate-x-full');
+      document.body.style.overflow = '';
+    }
+
+    function renderCartDrawer() {
+      const titleEl = document.getElementById('cartDrawerTitle');
+      const bodyEl = document.getElementById('cartDrawerBody');
+      const footerEl = document.getElementById('cartDrawerFooter');
+      const subtotal = getCartSubtotal();
+
+      if (cartView === 'confirmation' && lastOrder) {
+        titleEl.textContent = 'Order Confirmed';
+        const mailBody = encodeURIComponent(
+          `Hello DRIP VAULT,\n\nI would like to place the following order:\n\n` +
+            `Order #: ${lastOrder.orderNumber}\n` +
+            `Name: ${lastOrder.name}\n` +
+            `Email: ${lastOrder.email}\n` +
+            `Shipping Address: ${lastOrder.address}\n\n` +
+            `ITEMS:\n` +
+            lastOrder.items
+              .map((i) => `- ${i.qty}x ${i.title} (${i.size}) — ${formatEurPlain(i.price * i.qty * (1 - getDiscountRate(i.qty)))}`)
+              .join('\n') +
+            `\n\nTOTAL: ${formatEurPlain(lastOrder.total)}\n\nPlease reply with payment & shipping confirmation.`
+        );
+        const mailSubject = encodeURIComponent(`New Order ${lastOrder.orderNumber} — ${formatEurPlain(lastOrder.total)}`);
+        const mailtoLink = `mailto:${sellerEmail}?subject=${mailSubject}&body=${mailBody}`;
+
+        bodyEl.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-full bg-[#e5c158]/15 border border-[#e5c158] flex items-center justify-center text-[#e5c158] text-xl font-bold">
+              ✓
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-widest text-[#e5c158] font-bold">Order Placed</p>
+              <h3 class="text-xl font-black mt-1">${lastOrder.orderNumber}</h3>
+              <p class="text-xs text-neutral-400 mt-1">Total due: <strong class="text-white">${formatEur(lastOrder.total)}</strong></p>
+            </div>
+
+            <a
+              href="${mailtoLink}"
+              class="block w-full py-3.5 px-4 rounded-md bg-[#e5c158] text-black text-sm font-black hover:bg-white transition-colors"
+            >
+              Send Order to Seller Gmail
+            </a>
+
+            <div class="text-left p-3.5 rounded-lg bg-[#111] border border-[#222] text-[11px] text-neutral-400 leading-relaxed">
+              <strong class="text-neutral-200 block mb-1">Important Note:</strong>
+              This app works directly in your browser. Tapping the button above opens a pre-filled email to <span class="text-white">${sellerEmail}</span>. Real automatic Gmail notifications and online card payments require connecting a backend or payment provider such as <strong>Stripe</strong> or <strong>Shopify</strong>.
+            </div>
+          </div>
+        `;
+        footerEl.innerHTML = `
+          <button
+            onclick="cartView='items'; closeCart();"
+            class="w-full py-3 rounded-md border border-[#333] text-white text-xs font-bold hover:border-white transition-colors"
+          >
+            Continue Shopping
+          </button>
+        `;
+        return;
+      }
+
+      if (cartView === 'checkout') {
+        titleEl.textContent = 'Checkout';
+        bodyEl.innerHTML = `
+          <button onclick="cartView='items'; renderCartDrawer();" class="text-xs text-neutral-400 hover:text-white mb-4 inline-flex items-center gap-1">
+            ← Back to Bag
+          </button>
+          <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-neutral-400 mb-1">Full Name</label>
+              <input id="chkName" required type="text" placeholder="John Doe" class="w-full bg-[#111] border border-[#222] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e5c158]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-neutral-400 mb-1">Email Address</label>
+              <input id="chkEmail" required type="email" placeholder="you@gmail.com" class="w-full bg-[#111] border border-[#222] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e5c158]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-neutral-400 mb-1">Shipping Address</label>
+              <textarea id="chkAddress" required rows="3" placeholder="Street, City, Postal Code, Country" class="w-full bg-[#111] border border-[#222] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e5c158]"></textarea>
+            </div>
+            <div class="p-3 rounded-lg bg-[#111] border border-[#222] flex items-center justify-between text-sm">
+              <span class="text-neutral-400">Order Total</span>
+              <span class="font-extrabold text-white">${formatEur(subtotal)}</span>
+            </div>
+          </form>
+        `;
+        footerEl.innerHTML = `
+          <button
+            type="submit"
+            form="checkoutForm"
+            class="w-full py-3.5 rounded-md bg-white text-black text-sm font-black hover:bg-[#e5c158] transition-colors"
+          >
+            Place Order — ${formatEurPlain(subtotal)}
+          </button>
+        `;
+        return;
+      }
+
+      // Default: 'items' view
+      titleEl.textContent = `Your Bag (${cart.reduce((s, i) => s + i.qty, 0)})`;
+      if (cart.length === 0) {
+        bodyEl.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-16">
+            <p class="text-sm text-neutral-400">Your bag is empty.</p>
+            <button onclick="closeCart()" class="mt-4 px-5 py-2.5 bg-white text-black text-xs font-bold rounded-md">
+              Browse Drops
+            </button>
+          </div>
+        `;
+        footerEl.innerHTML = '';
+        return;
+      }
+
+      bodyEl.innerHTML = `<div class="space-y-3">
+        ${cart
+          .map((item, idx) => {
+            const discount = getDiscountRate(item.qty);
+            const lineTotal = item.price * item.qty * (1 - discount);
+            return `
+              <div class="flex gap-3 p-3 rounded-lg bg-[#111] border border-[#222]">
+                <div class="w-16 h-16 shrink-0 rounded-md overflow-hidden bg-[#1a1a1a] flex items-center justify-center">
+                  ${
+                    item.image
+                      ? `<img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" />`
+                      : getPlaceholderSVG(item.category)
+                  }
+                </div>
+                <div class="flex-1 min-w-0 flex flex-col justify-between">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <h4 class="text-xs font-bold text-white leading-tight truncate">${item.title}</h4>
+                      <p class="text-[11px] text-neutral-400 mt-0.5">Size: ${item.size}</p>
+                    </div>
+                    <button onclick="removeCartItem(${idx})" class="text-neutral-500 hover:text-white text-xs p-0.5" title="Remove">✕</button>
+                  </div>
+                  <div class="flex items-center justify-between mt-2">
+                    <div class="flex items-center border border-[#333] rounded bg-black">
+                      <button onclick="updateCartItemQty(${idx}, -1)" class="w-7 h-7 text-xs font-bold text-white hover:text-[#e5c158]">−</button>
+                      <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+                      <button onclick="updateCartItemQty(${idx}, 1)" class="w-7 h-7 text-xs font-bold text-white hover:text-[#e5c158]">+</button>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-xs font-extrabold text-white">${formatEur(lineTotal)}</span>
+                      ${discount > 0 ? `<span class="block text-[9px] font-bold text-[#e5c158]">-${Math.round(discount * 100)}% bundle</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>`;
+
+      footerEl.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs text-neutral-400 font-medium">Subtotal</span>
+          <span class="text-lg font-extrabold text-white">${formatEur(subtotal)}</span>
+        </div>
+        <button
+          onclick="cartView='checkout'; renderCartDrawer();"
+          class="w-full py-3.5 rounded-md bg-white text-black text-sm font-black hover:bg-[#e5c158] transition-colors"
+        >
+          Proceed to Checkout
+        </button>
+      `;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const orderNum = 'DV-' + Math.floor(100000 + Math.random() * 900000);
+      lastOrder = {
+        orderNumber: orderNum,
+        name: document.getElementById('chkName').value.trim(),
+        email: document.getElementById('chkEmail').value.trim(),
+        address: document.getElementById('chkAddress').value.trim(),
+        items: JSON.parse(JSON.stringify(cart)),
+        total: getCartSubtotal(),
+      };
+      cart = [];
+      saveCart();
+      updateCartBadge();
+      cartView = 'confirmation';
+      renderCartDrawer();
+    }
+
+    // =========================================================
+    // 6. INIT
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('footerEmailDisplay').textContent = sellerEmail;
+      renderCategories();
+      renderProducts();
+      updateCartBadge();
+    });
+  </script>
+</body>
+</html>
